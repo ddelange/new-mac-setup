@@ -515,7 +515,7 @@ Give `/bin/dash` Full Disk Access (System Settings > Privacy & Security > Full D
 On the first NTFS mount, macFUSE may ask to install its helper tool: click Install.
 
 A volume that Windows left in an unsafe state (hibernation, Fast Startup), or any failed mount, falls back to read only, `/tmp/ntfs-rw.log` says why.
-Finder's eject (`diskutil unmount`) is refused for these volumes: run `umount /Volumes/<name>` and unplug once it returns.
+Eject with Finder or `umount /Volumes/<name>`: `diskutil unmount` is refused for these volumes.
 
 
 ### Cleanup ([different options](https://github.com/Homebrew/brew/issues/3784#issuecomment-364675767))
