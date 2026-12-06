@@ -163,7 +163,9 @@ brew install bottom # fancy top similar to zenith
 brew install eza  # modern alternative for ls https://github.com/eza-community/eza
 brew install tealdeer  # rust implementation of tldr (man for lazy people) https://github.com/tealdeer-rs/tealdeer
 brew install bat  # A cat(1) clone with wings https://github.com/sharkdp/bat
-brew install oven-sh/bun/bun  # fast JS runtime, provides bunx https://bun.com
+brew install mise  # exact node, bun and pnpm pins per repo mise.toml https://mise.jdx.dev (shims activated in .bash_profile)
+MISE_HTTP_TIMEOUT=600 mise use -g node@26.13.1 bun@1.4.5 pnpm@12.23.0  # global defaults, a repo mise.toml overrides them
+for t in node npm npx corepack bun bunx pnpm pnpx; do ln -sf ~/.local/share/mise/shims/$t /opt/homebrew/bin/$t; done  # for /bin/sh hooks and apps that skip .bash_profile
 bunx -y ccstatusline@latest  # ccstatusline see Backups
 tldr --update  # populate cache
 # use exa with icons and git status instead of builtin ls
@@ -234,6 +236,7 @@ brew install --cask ddelange/brewformulae/spek
 When launching apps for the first time, you might have to accept the dev under `System Preferences/Security & Privacy/General`
 
 Note: mas will not allow you to install (or even purchase) an app for the first time: it must already be in the Purchased tab of the App Store.
+mas 7 installs and upgrades as root, so run it with `sudo` in a real terminal.
 
 ```bash
 brew install mas
@@ -242,11 +245,14 @@ brew install mas
 ```bash
 # DaisyDisk - daisydiskapp.com
 # give full disk access under sysprefs security tab
-mas install 411643860
+sudo mas install 411643860
 # Amphetamine - roaringapps.com/app/amphetamine
-mas install 937984704
+sudo mas install 937984704
 # Telegram - macos.telegram.org - set password and enter behaviour after init
-mas install 747648890
+sudo mas install 747648890
+# Xcode - the major EAS `image: latest` builds with, its App Store page lists the minimum macOS
+sudo mas install 497799835 && sudo xcodebuild -license accept && sudo xcodebuild -runFirstLaunch
+xcodebuild -downloadPlatform iOS  # simulator runtime, again after each Xcode major update
 ```
 
 
