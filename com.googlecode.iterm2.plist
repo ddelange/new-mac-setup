@@ -384,7 +384,7 @@ Maximize Active Pane</string>
 			<key>Badge Right Margin</key>
 			<real>10</real>
 			<key>Badge Text</key>
-			<string>(\(jobPid)) \(rows)x\(columns)</string>
+			<string></string>
 			<key>Badge Top Margin</key>
 			<real>10</real>
 			<key>Blinking Cursor</key>
@@ -6933,6 +6933,6 @@ Maximize Active Pane</string>
 	ZUlkZW50aWZpZXIiOiJidWlsdGluLmNsYXVkZUNvZGUifV0=
 	</data>
 	<key>findMode_iTerm</key>
-	<integer>0</integer>
+	<integer>2</integer>
 </dict>
 </plist>

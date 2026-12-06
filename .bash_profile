@@ -27,6 +27,7 @@ export PYENV_ROOT="${HOME}/.pyenv"
 eval "$(pyenv init - bash)"
 eval "$(pyenv virtualenv-init -)"
 eval "$(direnv hook bash)"  # direnv hook last so that `export PYENV_VERSION=vv314` in local .env is exported first, and gets picked up by pyenv-virtualenv
+eval "$(direnv export bash 2>/dev/null)"  # load ~/.envrc silently at startup, so the first prompt hook has nothing to print
 export PYENV_VIRTUALENV_DISABLE_PROMPT=1
 
 # add PYENV_VERSION=vv314 to your .env instead (see direnv in README)
