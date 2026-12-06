@@ -218,6 +218,9 @@ brew install --cask rectangle
 brew install --cask handbrake-app
 # local LLM https://lmstudio.ai
 brew install --cask lm-studio
+# acoustic spectrum analyser, native arm64 fork https://github.com/ddelange/spek
+brew trust --cask ddelange/brewformulae/spek
+brew install --cask ddelange/brewformulae/spek
 ```
 
 
@@ -276,6 +279,7 @@ Note: first open Chrome for the first time
 - iStat Menus preferences: in `File/Import Settings...`, select `iStat Menus Settings.ismp`. Drag & drop menu bar items with ⌘+drag
 - Quickly download audio & video with [`yt`](https://github.com/ddelange/yt)
   ```bash
+  brew trust --formula ddelange/brewformulae/yt homebrew-ffmpeg/ffmpeg/ffmpeg
   brew install ddelange/brewformulae/yt
   ``` 
 

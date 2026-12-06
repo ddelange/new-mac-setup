@@ -13,7 +13,7 @@ export PATH="/opt/homebrew/opt/node@24/bin:/opt/homebrew/opt/libpq/bin:/opt/home
 export PKG_CONFIG_PATH="/opt/homebrew/opt/libpq/lib/pkgconfig:/opt/homebrew/opt/icu4c/lib/pkgconfig:/opt/homebrew/opt/curl/lib/pkgconfig:/opt/homebrew/opt/zlib/lib/pkgconfig:${PKG_CONFIG_PATH}"
 # gcc setup (LDFLAGS and CPPFLAGS are collected from all caveats from the initial `brew install` in README)
 export CC="gcc" # system clang, or alternatively /opt/homebrew/opt/gcc@14/gcc-14
-export CXX="gcc" # system clang, or alternatively /opt/homebrew/opt/gcc@14/gcc-14
+export CXX="g++" # system clang++, or alternatively /opt/homebrew/opt/gcc@14/g++-14
 export LDFLAGS="-L/opt/homebrew/opt/libpq/lib -L/opt/homebrew/opt/curl/lib -L/opt/homebrew/opt/zlib/lib -L/opt/homebrew/opt/libpostal/lib ${LDFLAGS}"
 export CPPFLAGS="-I/opt/homebrew/opt/libpq/include -I/opt/homebrew/opt/curl/include -I/opt/homebrew/opt/zlib/include -I/opt/homebrew/opt/libpostal/include ${CPPFLAGS}"
 
