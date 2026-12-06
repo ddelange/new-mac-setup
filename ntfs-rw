@@ -1,21 +1,9 @@
 #!/bin/dash
 # Root helper for local.ntfs-rw.plist, run by the user's LaunchAgent via passwordless sudo (no arguments allowed).
-# Remounts the first read only (Apple) NTFS volume read write with ntfs-3g built with ntfs-3g-fskit.patch.
-# macFUSE FSKit only mounts for the logged in user, but only root may open the device:
-# root opens it as fd 3, then ntfs-3g reads /dev/fd/3 as the user, inside their login session.
-l=$(mount -t ntfs | grep -m1 read-only) || exit 0
-dev=${l%% on *}; mnt=${l#* on }; mnt=${mnt% (*}
-case $dev in /dev/disk*s*) ;; *) exit 1 ;; esac
-group=$(id -gn "$SUDO_USER") || exit 1
-diskutil unmount force "$dev" || exit 1
-command exec 3<>"$dev" || { diskutil mount "$dev"; exit 1; }
-# no_detach: a forked (daemonized) ntfs-3g loses its macFUSE connection
-chroot -u "$SUDO_USER" -g "$group" -G "$group" / "/Users/$SUDO_USER/.local/opt/ntfs-3g-fskit/bin/ntfs-3g" /dev/fd/3 "$mnt" \
-  -o backend=fskit,local,no_detach,volname="${mnt##*/}",auto_xattr,windows_names &
-# wait for the mount, else fall back to read only
-for i in $(seq 30); do
-  mount | grep -qF " on $mnt (" && exit 0
-  kill -0 $! 2>/dev/null || break
-  sleep 1
+# Hands the device of every read only (Apple) NTFS volume to the calling user, so their ntfs-3g can open it.
+# ntfs-3g itself must start as the user, never under sudo: macFUSE FSKit refuses root mounts,
+# and a process that switched down from root never reaches macFUSE's installer (endless "Install Helper Tool" dialog).
+mount -t ntfs | grep read-only | while IFS= read -r l; do
+  dev=${l%% on *}
+  case $dev in /dev/disk*s*) chown "$SUDO_USER" "$dev" ;; esac
 done
-kill $! 2>/dev/null; exec 3>&-; diskutil mount "$dev"; exit 1

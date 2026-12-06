@@ -9,13 +9,21 @@
     <string>/bin/dash</string>
     <string>-c</string>
     <string>
-# on every mount, hand read only NTFS volumes to the ntfs-rw root helper.
-# runs in the login session, where macFUSE's helper and prompts work.
-# dash stays the TCC responsible process, so the helper's device open uses dash's Full Disk Access.
+# on every mount, remount the first read only (Apple) NTFS volume read write with ntfs-3g built with ntfs-3g-fskit.patch.
+# runs as the user in their login session, where macFUSE FSKit mounts work: only handing over the device needs root (ntfs-rw).
+# dash is the TCC responsible process: give /bin/dash Full Disk Access, so the device chown and open are allowed.
 # FSKit mounts need macOS 26+ (15.7's fskitd rejects /sbin/mount's mountVolume call): stay dormant until then.
+# the ntfs-3g mount fires StartOnMount again, which picks up the next read only NTFS volume.
 [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 26 ] || exit 0
-mount -t ntfs | grep -q read-only || exit 0
-sudo -n /Library/PrivilegedHelperTools/local.ntfs-rw
+l=$(mount -t ntfs | grep -m1 read-only) || exit 0
+dev=${l%% on *}; mnt=${l#* on }; mnt=${mnt% (*}
+sudo -n /Library/PrivilegedHelperTools/local.ntfs-rw || exit 1
+diskutil unmount force "$dev" || exit 1
+# no_detach: a forked (daemonized) ntfs-3g loses its macFUSE connection
+"$HOME/.local/opt/ntfs-3g-fskit/bin/ntfs-3g" "$dev" "$mnt" -o backend=fskit,local,no_detach,volname="${mnt##*/}",auto_xattr,windows_names &amp;
+# wait for the mount, else fall back to read only
+for i in $(seq 30); do mount | grep -qF " on $mnt (" &amp;&amp; exit 0; kill -0 $! 2&gt;/dev/null || break; sleep 1; done
+kill $! 2&gt;/dev/null; diskutil mount "$dev"; exit 1
     </string>
   </array>
   <key>RunAtLoad</key>

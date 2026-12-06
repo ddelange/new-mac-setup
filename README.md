@@ -489,7 +489,7 @@ git config --global merge.conflictStyle zdiff3  # handy for LLM based conflict r
 
 macOS mounts NTFS read only.
 The [`local.ntfs-rw.plist`](/local.ntfs-rw.plist) LaunchAgent remounts every read only NTFS volume read write with [ntfs-3g](https://github.com/tuxera/ntfs-3g) on the [macFUSE](https://macfuse.github.io) FSKit backend (no kernel extension), right after macOS mounts it.
-FSKit only mounts for the logged in user, but only root may open the disk: the [`ntfs-rw`](/ntfs-rw) root helper opens it and hands it to ntfs-3g built with [`ntfs-3g-fskit.patch`](/ntfs-3g-fskit.patch), running as the user.
+FSKit only mounts for the logged in user, but only root may open the disk: the [`ntfs-rw`](/ntfs-rw) root helper hands the NTFS partition to the user, whose ntfs-3g (built with [`ntfs-3g-fskit.patch`](/ntfs-3g-fskit.patch)) then mounts it.
 Needs macOS 26 or later (FSKit mounts fail on macOS 15.7), the agent stays dormant before that.
 
 ```bash
@@ -505,7 +505,7 @@ echo "$USER ALL=(root) NOPASSWD: /Library/PrivilegedHelperTools/local.ntfs-rw \"
 cp ~/git/new-mac-setup/local.ntfs-rw.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.ntfs-rw.plist  # undo with: launchctl bootout gui/$(id -u)/local.ntfs-rw
 ```
 
-Give `/bin/dash` Full Disk Access (System Settings > Privacy & Security > Full Disk Access > + > cmd+shift+G): the agent runs the helper from dash, so macOS checks dash's access to the disk.
+Give `/bin/dash` Full Disk Access (System Settings > Privacy & Security > Full Disk Access > + > cmd+shift+G): the agent runs from dash, so macOS checks dash's access to the disk.
 On the first NTFS mount, macFUSE may ask to install its helper tool: click Install.
 
 A volume that Windows left in an unsafe state (hibernation, Fast Startup), or any failed mount, falls back to read only, `/tmp/ntfs-rw.log` says why.

@@ -1,18 +1,3 @@
---- a/libntfs-3g/unix_io.c
-+++ b/libntfs-3g/unix_io.c
-@@ -140,6 +140,12 @@
- 	 */ 
- 	if (!NDevBlock(dev) && (flags & O_RDWR) == O_RDWR)
- 		flags |= O_EXCL;
-+#ifdef __APPLE__
-+	/* open("/dev/fd/N") re-checks the device node's permissions on macOS, so dup root's fd instead */
-+	if (!strncmp(dev->d_name, "/dev/fd/", 8))
-+		*(int*)dev->d_private = dup(atoi(dev->d_name + 8));
-+	else
-+#endif
- 	*(int*)dev->d_private = open(dev->d_name, flags);
- 	if (*(int*)dev->d_private == -1) {
- 		err = errno;
 --- a/src/ntfs-3g.c
 +++ b/src/ntfs-3g.c
 @@ -4444,6 +4444,11 @@
@@ -20,10 +5,10 @@
  		ctx->blkdev = TRUE;
  #endif
 +#ifdef __APPLE__
-+	/* macFUSE has no fuseblk: an unprivileged mount reads the device from an fd root opened for it */
++	/* macFUSE has no fuseblk, and FSKit only mounts for the user: let them open a block device they own */
 +	if (getuid())
 +		ctx->blkdev = FALSE;
 +#endif
- 
+
  #ifndef FUSE_INTERNAL
  	if (getuid() && ctx->blkdev) {
