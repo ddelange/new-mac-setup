@@ -1,14 +1,18 @@
 --- a/src/ntfs-3g.c
 +++ b/src/ntfs-3g.c
-@@ -4444,6 +4444,11 @@
+@@ -4444,6 +4444,15 @@
  	if (S_ISBLK(sbuf.st_mode) && (fstype != FSTYPE_FUSE))
  		ctx->blkdev = TRUE;
  #endif
 +#ifdef __APPLE__
-+	/* macFUSE has no fuseblk, and FSKit only mounts for the user: let them open a block device they own */
++	/*
++	 * macFUSE has no fuseblk, and its FSKit backend only mounts for the
++	 * logged in user, not for root: let users mount block devices they
++	 * can open.
++	 */
 +	if (getuid())
 +		ctx->blkdev = FALSE;
 +#endif
-
+ 
  #ifndef FUSE_INTERNAL
  	if (getuid() && ctx->blkdev) {
