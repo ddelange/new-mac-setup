@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.ntfs-rw</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/dash</string>
+    <string>-c</string>
+    <string>
+# on every mount, hand read only NTFS volumes to the ntfs-rw root helper.
+# runs in the login session, where macFUSE's helper and prompts work.
+# dash stays the TCC responsible process, so the helper's device open uses dash's Full Disk Access.
+# FSKit mounts need macOS 26+ (15.7's fskitd rejects /sbin/mount's mountVolume call): stay dormant until then.
+[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 26 ] || exit 0
+mount -t ntfs | grep -q read-only || exit 0
+sudo -n /Library/PrivilegedHelperTools/local.ntfs-rw
+    </string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StartOnMount</key>
+  <true/>
+  <!-- never let launchd reap ntfs-3g, that would yank a mounted volume -->
+  <key>AbandonProcessGroup</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/ntfs-rw.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/ntfs-rw.log</string>
+</dict>
+</plist>

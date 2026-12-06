@@ -485,6 +485,32 @@ git config --global merge.conflictStyle zdiff3  # handy for LLM based conflict r
 ```
 
 
+### NTFS read write
+
+macOS mounts NTFS read only.
+The [`local.ntfs-rw.plist`](/local.ntfs-rw.plist) LaunchAgent remounts every read only NTFS volume read write with [ntfs-3g](https://github.com/tuxera/ntfs-3g) on the [macFUSE](https://macfuse.github.io) FSKit backend (no kernel extension), right after macOS mounts it.
+FSKit only mounts for the logged in user, but only root may open the disk: the [`ntfs-rw`](/ntfs-rw) root helper opens it and hands it to ntfs-3g built with [`ntfs-3g-fskit.patch`](/ntfs-3g-fskit.patch), running as the user.
+Needs macOS 26 or later (FSKit mounts fail on macOS 15.7), the agent stays dormant before that.
+
+```bash
+brew install --cask macfuse  # then enable macFUSE (local) under System Settings > General > Login Items & Extensions > File System Extensions (i)
+brew install autoconf automake libtool pkgconf gettext
+v=2026.9.28 && cd "$(mktemp -d)" && curl -fsSL "https://github.com/tuxera/ntfs-3g/archive/refs/tags/$v.tar.gz" | tar xz && cd "ntfs-3g-$v"
+patch -p1 < ~/git/new-mac-setup/ntfs-3g-fskit.patch && ./autogen.sh
+p=~/.local/opt/ntfs-3g-fskit && sed -i '' "s|\$(DESTDIR)/sbin/|\$(DESTDIR)$p/sbin/|" src/Makefile.in
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig CPPFLAGS=-I/opt/homebrew/include LDFLAGS="-L/opt/homebrew/lib -lintl" ./configure --prefix="$p" --exec-prefix="$p" --with-fuse=external --disable-ntfsprogs --disable-ldconfig --disable-mtab
+make -j"$(sysctl -n hw.ncpu)" && make install
+sudo install -o root -g wheel -m 755 ~/git/new-mac-setup/ntfs-rw /Library/PrivilegedHelperTools/local.ntfs-rw
+echo "$USER ALL=(root) NOPASSWD: /Library/PrivilegedHelperTools/local.ntfs-rw \"\"" > /tmp/ntfs-rw.sudoers && visudo -cf /tmp/ntfs-rw.sudoers && sudo install -o root -g wheel -m 440 /tmp/ntfs-rw.sudoers /etc/sudoers.d/ntfs-rw
+cp ~/git/new-mac-setup/local.ntfs-rw.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.ntfs-rw.plist  # undo with: launchctl bootout gui/$(id -u)/local.ntfs-rw
+```
+
+Give `/bin/dash` Full Disk Access (System Settings > Privacy & Security > Full Disk Access > + > cmd+shift+G): the agent runs the helper from dash, so macOS checks dash's access to the disk.
+On the first NTFS mount, macFUSE may ask to install its helper tool: click Install.
+
+A volume that Windows left in an unsafe state (hibernation, Fast Startup), or any failed mount, falls back to read only, `/tmp/ntfs-rw.log` says why.
+
+
 ### Cleanup ([different options](https://github.com/Homebrew/brew/issues/3784#issuecomment-364675767))
 
 ```bash
