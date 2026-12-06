@@ -9,7 +9,8 @@ export PATH="${HOME}/.cargo/bin:${PATH}"  # rust binary installation path
 export PATH="${HOME}/.local/bin:${PATH}"  # personal script installs (~/git/ddl-skills scripts/install.sh)
 # keg-only installs
 # libpq, icu, curl, mactex binary installation path (brew install --cask mactex-no-gui)
-export PATH="/opt/homebrew/opt/node@24/bin:/opt/homebrew/opt/libpq/bin:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin:/opt/homebrew/opt/curl/bin:/Library/TeX/texbin:${PATH}"
+export PATH="/opt/homebrew/opt/libpq/bin:/opt/homebrew/opt/icu4c/bin:/opt/homebrew/opt/icu4c/sbin:/opt/homebrew/opt/curl/bin:/Library/TeX/texbin:${PATH}"
+eval "$(mise activate bash --shims)"  # node, bun, pnpm per mise.toml (global: ~/.config/mise/config.toml), shims so non-interactive shells and Xcode build phases resolve them too
 export PKG_CONFIG_PATH="/opt/homebrew/opt/libpq/lib/pkgconfig:/opt/homebrew/opt/icu4c/lib/pkgconfig:/opt/homebrew/opt/curl/lib/pkgconfig:/opt/homebrew/opt/zlib/lib/pkgconfig:${PKG_CONFIG_PATH}"
 # gcc setup (LDFLAGS and CPPFLAGS are collected from all caveats from the initial `brew install` in README)
 export CC="gcc" # system clang, or alternatively /opt/homebrew/opt/gcc@14/gcc-14

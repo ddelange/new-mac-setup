@@ -214,6 +214,11 @@ brew install --cask mactex-no-gui
 brew install --cask stats
 # rectangle window resizer https://github.com/rxhanson/Rectangle
 brew install --cask rectangle
+# let rectangle own drag to edge snapping: disable conflicting macOS Sequoia tiling
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
+defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+defaults write com.knollsoft.Rectangle windowSnapping -int 1
 # handbrake ffmpeg/videotoolbox video converter https://handbrake.fr
 brew install --cask handbrake-app
 # local LLM https://lmstudio.ai
@@ -476,6 +481,7 @@ git config --global mergetool.smerge.cmd 'smerge mergetool "$BASE" "$LOCAL" "$RE
 git config --global mergetool.smerge.trustExitCode true
 git config --global mergetool.keepBackup false
 git config --global merge.tool smerge
+git config --global merge.conflictStyle zdiff3  # handy for LLM based conflict resolution
 ```
 
 
