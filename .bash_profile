@@ -50,10 +50,10 @@ export RIPGREP_CONFIG_PATH="${HOME}/.config/ripgrep/config"  # rg default flags
 
 # aliases
 
-# iTerm hack
+# iTerm hack: tab title follows the folder, only when stdout is a terminal (no escape bytes in pipes, files or agent tool output)
 function cd {
-  builtin cd "$@"
-  if [ $ITERM_SESSION_ID ]; then
+  builtin cd "$@" || return
+  if [ -n "$ITERM_SESSION_ID" ] && [ -t 1 ]; then
     echo -ne "\033];${PWD##*/}\007";
   fi
 }
