@@ -290,7 +290,7 @@ Note: first open Chrome for the first time
 - iStat Menus preferences: in `File/Import Settings...`, select `iStat Menus Settings.ismp`. Drag & drop menu bar items with ⌘+drag
 - Quickly download audio & video with [`yt`](https://github.com/ddelange/yt)
   ```bash
-  brew trust --formula ddelange/brewformulae/yt homebrew-ffmpeg/ffmpeg/ffmpeg
+  brew trust --formula ddelange/brewformulae/yt
   brew install ddelange/brewformulae/yt
   ``` 
 
